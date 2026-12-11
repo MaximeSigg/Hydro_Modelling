@@ -33,6 +33,7 @@ from Modules.interception_module import interception_module
 from Modules.storage_module1 import storage_module                   #called storage_module1 (WITH THE 1)
 from Modules.discharge_module import discharge_module
 from Modules.calibration_module import calibration_module
+from Modules.water_balance import water_balance      # better: put this import at the top of the script
 
 
 
@@ -76,6 +77,7 @@ df_storage = storage_module(df_snow_rain_intercept, k=best_k, Smax=best_Smax, in
 #4 Discharge module: adds discharge + overflow
 df_discharge = discharge_module(df_storage)
 
+et_implied = water_balance(df_discharge)
 
 ### Plots
 #Creating the plots discharge observed vs modelled and precipitation inverted
