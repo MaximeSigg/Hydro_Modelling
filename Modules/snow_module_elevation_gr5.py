@@ -101,4 +101,3 @@ def snow_module_elevation(catchment,
         df['Actual_melt(mm/d)'] += np.array(actual_melt) * area_fraction
 
     return df
-
