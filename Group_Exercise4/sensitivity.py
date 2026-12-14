@@ -31,7 +31,7 @@ observed.index = simulated.index = pd.to_datetime(observed['date'])
 # 2. CALIBRATION: GET BEST PARAMETERS
 # --------------------------------------------------
 
-best_snow, best_k, best_Smax = calibration_module(
+best_snow, best_k, best_Smax = cal_val_g4(
     observed.copy(), simulated.copy()
 )
 
@@ -96,8 +96,8 @@ parameter_values = {
 plot_start = '2010-06-01'
 plot_end = '2010-07-31'
 
-# Full validation period (as in calibration_module)
-evaluation_start = '2001-01-01'
+# Full validation period (as in ca_val_g4)
+evaluation_start = '2010-01-01'
 
 
 # Observed discharge for plotting
