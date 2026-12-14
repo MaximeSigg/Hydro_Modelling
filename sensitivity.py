@@ -1,6 +1,5 @@
 '''
-Sensitivity Analysis:
-!has still to be reviewed!
+Sensitivity Analysis
 '''
 
 
@@ -8,6 +7,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
+from matplotlib.lines import Line2D
 
 from Modules.snow_module import snow_module
 from Modules.interception_module import interception_module
@@ -102,6 +102,15 @@ evaluation_start = '2001-01-01'
 # Observed discharge for plotting
 obs_plot = observed.loc[plot_start:plot_end]
 
+# Parameter labels for plotting
+parameter_labels = {
+    'Tpbase': r'$T_{pbase}$',
+    'T_T': r'$T_T$',
+    'mf': r'$m_f$',
+    'mp': r'$m_p$',
+    'k': 'k',
+    'Smax': r'$S_{max}$'
+}
 
 # --------------------------------------------------
 # 6. SENSITIVITY ANALYSIS
@@ -118,15 +127,19 @@ for parameter, values in parameter_values.items():
         obs_plot.index,
         obs_plot['discharge_spec(mm/d)'],
         color='black',
-        linewidth=2,
-        label='Observed discharge'
+        linewidth=1.0,
+        label='Observed discharge',
+        zorder=10
     )
 
     nse_scores = []
 
-    # Change only one parameter at a time
-    for value in values:
+    # Create colour gradient
+    cmap = plt.cm.viridis
+    colors = cmap(np.linspace(0.15, 0.85, len(values)))
 
+    # Change only one parameter at a time
+    for value, color in zip(values, colors):
         params = baseline.copy()
         params[parameter] = value
 
@@ -139,6 +152,9 @@ for parameter, values in parameter_values.items():
         ax.plot(
             d_plot.index,
             d_plot['Q_tot_discharge_(mm/d)'],
+            color=color,
+            linewidth=1.5,
+            alpha=0.8,
             label=f'{value}'
         )
 
@@ -167,18 +183,51 @@ for parameter, values in parameter_values.items():
     }
 
     # Figure settings
-    ax.set_title(f'Sensitivity of discharge to {parameter}')
+    label = parameter_labels[parameter]
+
+    ax.set_title(f'Sensitivity of discharge to {label}')
     ax.set_ylabel('Discharge [mm/d]')
     ax.set_xlabel('Date')
 
+    # X-axis formatting
     ax.xaxis.set_major_locator(mdates.MonthLocator(bymonthday=[1, 15]))
     ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d'))
 
-    ax.legend(title=parameter)
+    # Horizontal x-axis labels
+    plt.setp(ax.get_xticklabels(), rotation=0, ha='center')
+
+    # Legend outside the plot
+    # Get parameter legend entries
+    handles, labels = ax.get_legend_handles_labels()
+
+    # Separate observed discharge
+    observed_index = labels.index('Observed discharge')
+    observed_handle = handles.pop(observed_index)
+    observed_label = labels.pop(observed_index)
+
+    # Add a blank spacer before observed discharge
+    handles.append(Line2D([], [], color='none', label=' '))
+    labels.append(' ')
+
+    handles.append(observed_handle)
+    labels.append(observed_label)
+
+    # Create legend
+    ax.legend(
+        handles,
+        labels,
+        title=label,
+        loc='upper left',
+        bbox_to_anchor=(1.02, 1),
+        borderaxespad=0,
+        fontsize=9,
+        labelspacing=0.5
+    )
+
     ax.grid(True, linestyle=':', alpha=0.5)
 
-    fig.autofmt_xdate()
-    fig.tight_layout()
+    # Leave space for the legend
+    fig.tight_layout(rect=[0, 0, 0.97, 1])
 
 
 # --------------------------------------------------
