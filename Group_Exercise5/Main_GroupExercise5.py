@@ -78,8 +78,8 @@ closed_balance = water_balance(df)
 
 # Select the 3-year period
 df['date'] = pd.to_datetime(df['date'])
-plot_start = '2005-01-01'
-plot_end = '2007-12-31'
+plot_start = '2014-04-05'
+plot_end = '2014-05-03'
 
 period = (df['date'] >= plot_start) & (df['date'] <= plot_end)
 
