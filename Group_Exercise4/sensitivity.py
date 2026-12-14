@@ -1,5 +1,6 @@
-'''
-Sensitivity Analysis
+''' SENSITIVITY ANALYSIS:
+This script provides a sensitivity analysis of each parameter used for the simulations.
+This is an independent script of the MAIN_GroupExercise4.py as it provides an individualized analysis of each parameter.
 '''
 
 
@@ -20,8 +21,8 @@ from Modules.calibration_module import calibration_module
 # 1. LOAD DATA
 # --------------------------------------------------
 
-observed = pd.read_csv('Datasets/CAMELS_CH_obs_based_2469.csv')
-simulated = pd.read_csv('Datasets/CAMELS_CH_sim_based_2469.csv')
+observed = pd.read_csv('../Datasets/CAMELS_CH_obs_based_2469.csv')
+simulated = pd.read_csv('../Datasets/CAMELS_CH_sim_based_2469.csv')
 
 observed.index = simulated.index = pd.to_datetime(observed['date'])
 

@@ -14,6 +14,7 @@ def storage_module(catchment, k=0.1, Smax=100, initial_storage=0):
   S = np.zeros(n + 1)
   q_base = np.zeros(n)
   q_overflow = np.zeros(n)
+  et_actual = np.zeros(n)
 
   S[0] = initial_storage
 
@@ -22,6 +23,7 @@ def storage_module(catchment, k=0.1, Smax=100, initial_storage=0):
 
     # Actual soil evapotranspiration (scaled by S/Smax)
     et = min(pet_transp[t] * np.sqrt(S[t] / Smax), available)
+    et_actual[t] = et
 
     # Base drainage (from remaining water)
     q_base[t] = min(k * S[t], available - et)
@@ -40,5 +42,6 @@ def storage_module(catchment, k=0.1, Smax=100, initial_storage=0):
   df['Soil_Storage(mm)'] = S[:-1]
   df['Q_base(mm/d)'] = q_base
   df['Q_overflow(mm/d)'] = q_overflow
+  df['ET_actual(mm/d)'] = et_actual
 
   return df
