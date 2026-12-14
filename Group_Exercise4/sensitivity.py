@@ -14,7 +14,7 @@ from Modules.snow_module import snow_module
 from Modules.interception_module import interception_module
 from Modules.storage_module1 import storage_module
 from Modules.discharge_module import discharge_module
-from Modules.calibration_module import calibration_module
+from Modules.cal_val_g4 import calibration_module_g4
 
 
 # --------------------------------------------------
@@ -26,13 +26,34 @@ simulated = pd.read_csv('../Datasets/CAMELS_CH_sim_based_2469.csv')
 
 observed.index = simulated.index = pd.to_datetime(observed['date'])
 
+parameter_values = {
+    'Tpbase': [-0.5, 0, 0.5, 1, 1.5, 2, 2.5],
+    'T_T': [-2, -1, 0, 1, 2],
+    'mf': [1, 2, 3, 4, 5, 6, 7],
+    'mp': [1, 1.5, 2, 3],
+    'k': [0.01, 0.02, 0.03, 0.05, 0.075, 0.1, 0.15, 0.2, 0.3],
+    'Smax': [50, 100, 200, 300, 500, 750, 1000]
+}
 
 # --------------------------------------------------
 # 2. CALIBRATION: GET BEST PARAMETERS
 # --------------------------------------------------
+CAL_START = '1983-01-01'
+CAL_END = '2009-12-31'
+VAL_START = '2010-01-01'
 
-best_snow, best_k, best_Smax = cal_val_g4(
-    observed.copy(), simulated.copy()
+best_snow, best_k, best_Smax = calibration_module_g4(
+    CAL_START=CAL_START,
+    CAL_END=CAL_END,
+    VAL_START=VAL_START,
+    mp_list=parameter_values['mp'],
+    Tpbase_list=parameter_values['Tpbase'],
+    mf_list=parameter_values['mf'],
+    T_T_list=parameter_values['T_T'],
+    k_list=parameter_values['k'],
+    Smax_list=parameter_values['Smax'],
+    obs=observed.copy(),
+    sim=simulated.copy()
 )
 
 baseline = {
