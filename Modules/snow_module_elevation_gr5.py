@@ -82,8 +82,8 @@ def snow_module_elevation(catchment,
                 df['date'], snowfall, melt_potential):
 
             # Reset snow storage every 1 September
-            if pd.to_datetime(date).month == 9 and pd.to_datetime(date).day == 1:
-                storage = 0
+            #if pd.to_datetime(date).month == 9 and pd.to_datetime(date).day == 1:
+            #    storage = 0
 
             storage = storage + snowfall_day
 
