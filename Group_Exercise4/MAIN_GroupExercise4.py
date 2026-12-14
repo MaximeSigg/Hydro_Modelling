@@ -40,7 +40,7 @@ from UTILS.plot_waterbalance import plot_balance_closure, animate_balance
 #Load CAMELS observed and simulated data
 catchment_obs = pd.read_csv(ROOT / 'Datasets' / 'CAMELS_CH_obs_based_2469.csv')
 catchment_sim = pd.read_csv(ROOT / 'Datasets' / 'CAMELS_CH_sim_based_2469.csv')
-
+lstm = pd.read_csv(ROOT / 'Datasets' / 'simulations_2469.csv', parse_dates=['date']).set_index('date').sort_index()
 
 #### TUNNABLE PARAMS
 
@@ -218,7 +218,62 @@ for label, a, b in my_periods:
 
 plt.show()
 
+# NEW: load the LSTM run once, before the loop (use your own path)
 
+for label, a, b in my_periods:
+    d = df.loc[a:b]
+
+    o, m = d['discharge_spec(mm/d)'], d['Q_tot_discharge_(mm/d)']
+    ok = o.notna() & m.notna()
+    nse_p, kge_p = nse_fn(o[ok], m[ok]), kge_fn(o[ok], m[ok])
+    print(f'{label}: {a:%Y-%m-%d} to {b:%Y-%m-%d} | NSE = {nse_p:.2f} | KGE = {kge_p:.2f}')
+
+    # NEW: LSTM ensemble mean on the dates of this period
+    q_lstm = lstm['Q_lstm_mean'].reindex(d.index)
+    has_lstm = q_lstm.notna().any()
+    if has_lstm:
+        ok_l = o.notna() & q_lstm.notna()
+        nse_l, kge_l = nse_fn(o[ok_l], q_lstm[ok_l]), kge_fn(o[ok_l], q_lstm[ok_l])
+        print(f'   LSTM mean | NSE = {nse_l:.2f} | KGE = {kge_l:.2f}')
+    else:
+        print('   no LSTM data in this period')
+
+    fig, ax = plt.subplots(figsize=(9, 4))
+
+    # --- Bottom Plot: Observed vs Modelled Discharge ---
+    ax.plot(d.index, d['discharge_spec(mm/d)'], color='k')
+    ax.plot(d.index, d['Q_tot_discharge_(mm/d)'], color='tab:red')
+    if has_lstm:                                                          # NEW
+        ax.plot(d.index, q_lstm, color='tab:green', ls='--')              # NEW
+    ax.set_ylabel('Discharge [mm/d]')
+    ax.grid(True, linestyle=':', alpha=0.6)
+    ax.xaxis.set_major_locator(mdates.AutoDateLocator(maxticks=7))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter('%d %b'))
+
+    # --- Top Plot: Inverted Precipitation ---
+    axp = ax.twinx()
+    axp.bar(d.index, d['precipitation(mm/d)'], color='tab:blue', width=1.0)
+    axp.set_ylim(pmax_my * 3, 0)
+    axp.set_ylabel('Precip [mm/d]')
+
+    title = (f'{label}: {a:%Y-%m-%d} to {b:%Y-%m-%d}\n'
+             f'Flowerpot: NSE = {nse_p:.2f}   |   KGE = {kge_p:.2f}')
+    if has_lstm:                                                          # NEW
+        title += f'\nLSTM mean: NSE = {nse_l:.2f}   |   KGE = {kge_l:.2f}'
+    ax.set_title(title, fontsize=10)
+
+    handles = [plt.Line2D([], [], color='k'),
+               plt.Line2D([], [], color='tab:red')]
+    names = ['Observed discharge', 'Flowerpot model']
+    if has_lstm:                                                          # NEW
+        handles.append(plt.Line2D([], [], color='tab:green', ls='--'))
+        names.append('LSTM ensemble mean')
+    handles.append(plt.Rectangle((0, 0), 1, 1, color='tab:blue'))
+    names.append('Precipitation')
+    fig.legend(handles, names, loc='lower center', ncol=len(names), frameon=False)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+
+plt.show()
 ##################################### NEW PLOTS TO SHOW WATER BALANCE
 
 fig = plot_balance_closure(df, '2000-10-01', '2001-09-30')            # one hydrological year, monthly bars
